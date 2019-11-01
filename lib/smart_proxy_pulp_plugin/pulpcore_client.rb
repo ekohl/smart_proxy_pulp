@@ -14,9 +14,14 @@ module PulpProxy
       http.request(req)
     end
 
+    def self.status
+      result = get("api/v3/status/")
+      raise result unless result.is_a?(Net::HTTPSuccess)
+      JSON.parse(result.body)
+    end
+
     def self.capabilities
-      body = JSON.parse(get("/pulp/api/v3/status/").body)
-      body['versions'].map { |item| item['component'] }
+      status['versions'].map { |item| item['component'] }
     rescue StandardError => e
       logger.error("Could not fetch capabilities: #{e.message}")
       []
